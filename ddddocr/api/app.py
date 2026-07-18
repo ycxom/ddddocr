@@ -357,6 +357,9 @@ async def ocr_recognition(
         logger.error(f"OCR请求图片解析失败: {str(exc)}")
         raise HTTPException(status_code=400, detail="无法读取图片") from exc
 
+    # OCR 端点强制使用 OCR 实例：若服务以 --det true 启动，det 会默认继承为 True，
+    # 导致创建的是目标检测实例，classification() 抛“当前识别类型为目标检测”。
+    ocr, det = True, False
     config_key = f"ocr={ocr}-det={det}-old={old}-beta={beta}-gpu={use_gpu}-dev={device_id}"
 
     ocr_instance = get_ocr_instance(
@@ -370,8 +373,8 @@ async def ocr_recognition(
             result = ocr_instance.classification(
                 image,
                 probability=True,
-                colors=request.colors,
-                custom_color_ranges=request.custom_color_ranges
+                color_filter_colors=request.colors,
+                color_filter_custom_ranges=request.custom_color_ranges
             )
             response_data = {
                 "result": result,
@@ -380,8 +383,8 @@ async def ocr_recognition(
         else:
             result = ocr_instance.classification(
                 image,
-                colors=request.colors,
-                custom_color_ranges=request.custom_color_ranges
+                color_filter_colors=request.colors,
+                color_filter_custom_ranges=request.custom_color_ranges
             )
             response_data = {
                 "result": result,
@@ -449,6 +452,9 @@ async def ocr_recognition_file(
     custom_ranges = _ensure_custom_ranges(custom_color_ranges)
     probability_flag = _coerce_bool_param(probability, 'probability')
 
+    # OCR 端点强制使用 OCR 实例：若服务以 --det true 启动，det 会默认继承为 True，
+    # 导致创建的是目标检测实例，classification() 抛“当前识别类型为目标检测”。
+    ocr, det = True, False
     config_key = f"ocr={ocr}-det={det}-old={old}-beta={beta}-gpu={use_gpu}-dev={device_id}"
 
     ocr_instance = get_ocr_instance(
@@ -462,8 +468,8 @@ async def ocr_recognition_file(
             result = ocr_instance.classification(
                 image,
                 probability=True,
-                colors=colors_list,
-                custom_color_ranges=custom_ranges
+                color_filter_colors=colors_list,
+                color_filter_custom_ranges=custom_ranges
             )
             response_data = {
                 "result": result,
@@ -472,8 +478,8 @@ async def ocr_recognition_file(
         else:
             result = ocr_instance.classification(
                 image,
-                colors=colors_list,
-                custom_color_ranges=custom_ranges
+                color_filter_colors=colors_list,
+                color_filter_custom_ranges=custom_ranges
             )
             response_data = {
                 "result": result,
